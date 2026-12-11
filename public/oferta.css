@@ -34,7 +34,7 @@ a, button {
 }
 button { border: 0; padding: 0; background: none; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-.notice, .price, .accept, footer a {
+.notice, .price, .accept:not(:defined), .accept::part(button), footer a {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -97,7 +97,7 @@ h1 em { display: block; font-style: normal; color: var(--gold); }
   text-shadow: 0 2px 4px #73210559;
 }
 .deadline.pending { visibility: hidden; }
-.accept:disabled { cursor: default; opacity: .7; }
+#decisao .accept::part(button):disabled, #decisao .accept[data-expirou]::part(button) { cursor: default; opacity: .7; }
 .scene {
   position: relative;
   isolation: isolate;
@@ -150,7 +150,20 @@ figcaption b { color: var(--gold); font-weight: 800; }
   font-weight: 800;
   white-space: nowrap;
 }
-.accept {
+#decisao, .accept:defined, .decline:defined { display: block; width: 100%; }
+#decisao .decline:not(:defined) { display: inline-block; }
+#decisao ::part(button) {
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+#decisao ::part(button):focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+#decisao .accept:not(:defined), #decisao .accept::part(button) {
   width: 100%;
   min-height: 55px;
   border-radius: 12px;
@@ -163,12 +176,13 @@ figcaption b { color: var(--gold); font-weight: 800; }
   color: white;
 }
 .accept svg { stroke-width: 2.5; }
-.decline {
+#decisao .decline:not(:defined), #decisao .decline::part(button) {
   margin-top: calc(var(--space) + 2px);
   min-height: 46px;
   padding-block: 9px;
   font-size: clamp(.9rem, 3.75vw, 1rem);
   text-decoration: underline;
+  text-underline-offset: .2em;
   font-weight: 600;
 }
 footer {
@@ -179,6 +193,7 @@ footer {
   font-size: .8rem;
 }
 footer p span { padding-inline: .25em; color: var(--gold); }
+#modo { display: inline-block; min-width: min(100%, 14.65em); }
 footer a {
   min-height: 44px;
   color: #e5eee9;
@@ -211,7 +226,7 @@ dialog :focus-visible { outline-color: #146344; }
   .benefit { margin-block: 6px 8px; line-height: 1.36; }
   .price { margin-bottom: 9px; }
   .scene { width: min(96%, 40svh); margin-block: 7px 4px; }
-  .accept { min-height: 51px; }
+  #decisao .accept:not(:defined), #decisao .accept::part(button) { min-height: 51px; }
 }
 @media (min-width: 60rem) {
   body { background: radial-gradient(ellipse at 35% 46%, #295747, #112f25 48%, #071a15 90%); }
@@ -244,15 +259,15 @@ dialog :focus-visible { outline-color: #146344; }
     background: linear-gradient(110deg, transparent 36%, #fff5d812 49%, transparent 63%);
     animation: shine 4.8s var(--ease) infinite;
   }
-  .accept, .accept svg { transition: transform .4s var(--ease); }
+  .accept::part(button), .accept svg { transition: transform .4s var(--ease); }
   @keyframes float { 50% { transform: translateY(-3px); } }
   @keyframes pulse { 0%, 68%, 100% { transform: scale(1); } 84% { transform: scale(1.008); } }
   @keyframes shine { 0%, 83% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
   @media (hover: hover) {
-    .accept:hover { transform: translateY(-2px); }
+    .accept::part(button):hover { transform: translateY(-2px); }
     .accept:hover svg { transform: translateX(3px); }
   }
-  .accept:active { transform: translateY(2px); }
+  .accept::part(button):active { transform: translateY(2px); }
 }
 @media (hover: hover) {
   .decline:hover, footer a:hover, .legal:hover { color: var(--gold); }

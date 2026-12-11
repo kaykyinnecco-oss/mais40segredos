@@ -1,23 +1,23 @@
 # Mais 40 Segredos da Riqueza de Salomão
 
-Prévia pública sem transações. O projeto gera HTML estático com Node.js 24, sem dependências de produção. A Vercel serve somente `dist/` com URLs limpas. A raiz é uma demonstração neutra.
+O build estático em Node.js 24 gera a pasta `dist`. O deploy na Vercel acompanha a branch `main`. Os componentes oficiais da Cakto usam a oferta `33fxi5o` e a área de membros como destino das duas decisões.
 
-| Rota | Decisão anterior no Plano Salomão | Integração reservada |
-| --- | --- | --- |
-| /upsell | Aceitou | fluxos.upsell |
-| /downsell | Recusou | fluxos.downsell |
+| URL a cadastrar na etapa anterior | Tipo enviado à Cakto |
+| --- | --- |
+| https://mais40segredos.vercel.app/?tipo=upsell | upsell |
+| https://mais40segredos.vercel.app/?tipo=downsell | downsell |
 
-## Desenvolvimento
+As rotas anteriores `/upsell` e `/downsell` continuam funcionando quando o parâmetro está ausente. Um tipo inválido, repetido ou ausente na raiz mantém a decisão inativa. Não adicionar tokens de compra manualmente.
 
-- Execute `node build.mjs` e sirva `dist` localmente com `python -m http.server 4878 --bind 127.0.0.1 --directory dist`. Localmente use os caminhos com extensão HTML.
-- Execute `node --test tests/prazo.test.mjs`. Para testar a interface, disponibilize Playwright 1.62.1 e Chrome ou WebKit e execute `node tests/preview.cjs`. As variáveis opcionais são `BASE_URL` para o domínio público sem barra final e `BROWSER=webkit` para o segundo motor.
-- A fonte Plus Jakarta Sans e os ícones Lucide têm licenças em `public/assets`. O mockup WebP usa a capa e os mapas 81, 89, 96 e 120. O PDF e as páginas avulsas não fazem parte do site.
-- A condição comercial fica em `src/oferta.mjs`. Valores são em centavos. Exiba uma referência apenas se houver um preço anterior documentado.
+## Operação
 
-## Ativação comercial pendente
+- `src/oferta.mjs` define o identificador da oferta, o preço exibido em centavos e o prazo em minutos. A cobrança é definida na Cakto. Conferir o total em ambos os fluxos a cada alteração comercial.
+- `public/oferta.js` define o tipo antes de carregar o script oficial. O script da Cakto obtém o token da URL, o transfere para a sessão da aba quando disponível e pode limpar os parâmetros de autenticação da barra de endereços. A validação de identidade, o processamento, a recuperação de pagamentos pendentes e a navegação são da Cakto.
+- O relógio usa a primeira apresentação visível e guarda o início na sessão da aba, separado por oferta e por uma referência derivada do token. O acesso público não consome o prazo da compra. O fim do relógio bloqueia novos aceites na página. A recusa permanece disponível fora do processamento. A expiração comercial e a deduplicação entre sessões dependem da plataforma.
+- A fonte e os ícones têm licenças em `public/assets`. O PDF não integra o repositório.
 
-1. Confirmar com a Cakto o preço, os códigos oficiais destinados a cada fluxo e o destino de cada decisão. Confirmar a garantia antes de anunciá-la. Atualizar o aviso legal e de privacidade conforme a operação.
-2. Substituir o bloco de simulação de cada rota pelos componentes oficiais validados durante o build. A compilação atual rejeita qualquer integração preenchida. Revisar as permissões do CSP conforme os domínios oficiais. A raiz deve continuar sem cobrança.
-3. Preservar a URL e os parâmetros de sessão. A demonstração armazena apenas a data inicial em `localStorage` na chave `mais40:demonstracao:inicio`, compartilhada pelas três rotas. O prazo começa com a primeira apresentação visível e permanece encerrado em 00:00. Sem armazenamento, o relógio fica oculto. A simulação não encaminha parâmetros ao WhatsApp.
-4. O build publica `src/prazo.mjs` como `/prazo.js`. Ao integrar a Cakto, remover o adaptador local de `previa.js` e chamar `prepararPrazo(consultarJanela, aoExpirar)` após validar a sessão. O servidor deve registrar a primeira apresentação, devolver os mesmos horários ISO `{inicio, fim}` por compra mesmo após recarga e respeitar `duracaoMinutos`. A função de expiração deve desativar o aceite e preservar a recusa e os acessos anteriores. O relógio do navegador não autoriza cobranças. Exigir validação comercial no servidor.
-5. Em ambiente de teste, verificar nos dois caminhos os destinos de aceite e recusa, falhas, atualização, duplo toque, sessão expirada e rastreamento. Só então substituir a prévia e apontar os caminhos do Plano Salomão para as rotas homologadas.
+## Verificação
+
+Execute `node build.mjs` e `node --test tests/prazo.test.mjs`. Com Playwright, Chrome ou WebKit disponíveis, rode `node tests/preview.cjs`. Por padrão o teste inicia um servidor local temporário. Para verificar a implantação, defina `BASE_URL=https://mais40segredos.vercel.app`. Para WebKit use `BROWSER=webkit`.
+
+O teste carrega o script oficial, usa dados sintéticos e intercepta a API e a navegação antes da rede. Não gera Pix, não envia pedidos e não confirma pagamentos. A homologação comercial requer sessões originadas pelo funil, verificação do valor final, validação da aprovação pelo banco, acesso ao produto e destino das duas decisões.

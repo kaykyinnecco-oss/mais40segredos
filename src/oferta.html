@@ -6,11 +6,11 @@
   <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#081e17">
-  <title>Mais 40 Segredos da Riqueza de Salomão | Demonstração</title>
+  <title>Mais 40 Segredos da Riqueza de Salomão</title>
   <link rel="icon" href="/assets/marca.webp">
   <link rel="preload" href="/assets/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/oferta.css">
-  <script type="module" src="/previa.js"></script>
+  <script type="module" src="/oferta.js"></script>
 </head>
 <body data-fluxo="{{rota}}">
   <main>
@@ -43,18 +43,21 @@
         <div class="cost">
           <p class="price">{{referencia}} Por apenas <strong>{{preco}}</strong></p>
         </div>
-        <div id="decisao" role="group" aria-describedby="modo">
-          <button type="button" class="accept" aria-haspopup="dialog" disabled>SIM, QUERO MAIS 40 SEGREDOS {{icone:arrow-right}}</button>
-          <button type="button" class="decline" aria-haspopup="dialog" disabled>Não, obrigado. Quero finalizar minha compra.</button>
-        </div>
-        <noscript>Ative o JavaScript para simular as opções.</noscript>
+        <cakto-upsell-buttons id="decisao" role="group" aria-describedby="modo" inert>
+          <cakto-upsell-accept class="accept" offer-id="{{ofertaCakto}}"
+            app-base-url="https://app.cakto.com.br" upsell-accept-url="members_area"
+            upsell-reject-url="members_area" bg-color="#0f7865" text-color="#ffffff"
+          >SIM, QUERO MAIS 40 SEGREDOS {{icone:arrow-right}}</cakto-upsell-accept>
+          <cakto-upsell-reject class="decline" upsell-reject-url="members_area">Não, obrigado. Quero finalizar minha compra.</cakto-upsell-reject>
+        </cakto-upsell-buttons>
+        <noscript>Ative o JavaScript para continuar pela Cakto.</noscript>
       </section>
     </div>
   </main>
   <footer>
     <p>Produto digital em PDF <span>•</span> Impressão opcional</p>
     <a href="{{suporte}}" target="_blank" rel="noopener noreferrer">{{icone:message-circle}} Suporte oficial da Equipe Coleção Salomão <span>via WhatsApp</span></a>
-    <p><span id="modo">Demonstração sem cobrança</span> <button type="button" class="legal" aria-haspopup="dialog">Aviso legal e privacidade</button></p>
+    <p><span id="modo" role="status">Pagamento via Cakto</span> <button type="button" class="legal" aria-haspopup="dialog">Aviso legal e privacidade</button></p>
   </footer>
   <dialog aria-labelledby="titulo" aria-describedby="detalhe">
     <h2 id="titulo"></h2>

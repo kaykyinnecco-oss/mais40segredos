@@ -1,14 +1,9 @@
 export const oferta = {
   precoCentavos: 899,
+  ofertaCakto: '33fxi5o',
   referenciaCentavos: null,
   duracaoMinutos: 10,
   whatsapp: '5522992652097',
 }
 
-// Cada função deverá receber o código público oficial do respectivo fluxo.
-// A raiz é sempre uma demonstração. A compilação de prévia bloqueia integrações.
-export const fluxos = {
-  index: null,
-  upsell: null,
-  downsell: null,
-}
+export const rotas = ['index', 'upsell', 'downsell']
