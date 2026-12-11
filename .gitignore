@@ -1,0 +1,6 @@
+dist/
+.vercel/
+node_modules/
+.env*
+*.pdf
+test-results/
