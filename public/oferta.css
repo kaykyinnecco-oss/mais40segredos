@@ -62,7 +62,7 @@ main, footer { width: min(35rem, 100% - 32px); margin-inline: auto; }
   overflow: hidden;
   max-width: 28rem;
   margin: calc(var(--space) + 4px) auto calc(var(--space) + 3px);
-  padding: 13px 8px;
+  padding: 6px 8px;
   border-radius: 12px;
   background: linear-gradient(175deg, #bf4808, #b93d07 55%, #a63304);
   color: white;
@@ -82,27 +82,21 @@ h1 {
 }
 h1 em { display: block; font-style: normal; color: var(--gold); }
 .deadline {
-  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  margin-top: 1px;
   letter-spacing: normal;
   font-size: .875rem;
   font-weight: 600;
 }
 .deadline time {
-  display: block;
-  margin-top: 2px;
-  font: 800 clamp(2rem, 8.5vw, 2.45rem)/1.08 "Plus Jakarta Sans", system-ui, sans-serif;
+  font: 800 clamp(1.125rem, 4.8vw, 1.3rem)/1.1 "Plus Jakarta Sans", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 2px 4px #73210559;
 }
 .deadline.pending { visibility: hidden; }
-#prazo b {
-  display: inline-block;
-  padding: 1px 5px;
-  margin-right: 3px;
-  background: #681d045e;
-  border-radius: 5px;
-  font-size: .78rem;
-}
 .accept:disabled { cursor: default; opacity: .7; }
 .scene {
   position: relative;
@@ -136,19 +130,14 @@ figcaption b { color: var(--gold); font-weight: 800; }
   line-height: 1.44;
   color: #e7efe9;
   max-width: 48ch;
-  margin: var(--space) auto calc(var(--space) + 5px);
+  margin: var(--space) auto;
   text-wrap: balance;
 }
 .benefit strong { font-weight: 800; color: var(--cream); }
 .cost, #decisao { max-width: 26rem; margin-inline: auto; }
-.condition {
-  font-weight: 750;
-  color: #ffcf60;
-  font-size: clamp(.875rem, 3.7vw, 1rem);
-}
 .price {
   gap: 10px;
-  margin: 7px auto calc(var(--space) + 4px);
+  margin: 0 auto calc(var(--space) + 4px);
   font-size: 1rem;
   font-weight: 650;
   flex-wrap: wrap;
@@ -218,13 +207,9 @@ dialog :focus-visible { outline-color: #146344; }
 @media (max-height: 750px) {
   :root { --space: 7px; }
   .notice { padding: 7px 8px; letter-spacing: -.012em; gap: 7px; font-size: .79rem; }
-  .exclusive { padding-block: 7px; margin-block: 9px 10px; }
-  .deadline { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 2px; }
-  #prazo { font-size: .79rem; max-width: 13rem; letter-spacing: -.01em; }
-  #prazo b { display: block; width: fit-content; margin-inline: auto; padding-block: 0; }
-  .deadline time { margin: 0; }
+  .exclusive { padding-block: 4px; margin-block: 9px 10px; }
   .benefit { margin-block: 6px 8px; line-height: 1.36; }
-  .price { margin-block: 5px 9px; }
+  .price { margin-bottom: 9px; }
   .scene { width: min(96%, 40svh); margin-block: 7px 4px; }
   .accept { min-height: 51px; }
 }
@@ -244,8 +229,7 @@ dialog :focus-visible { outline-color: #146344; }
   }
   .scene { width: 100%; margin: 0 auto .65rem; }
   .benefit { margin-top: 0; line-height: 1.54; }
-  .condition { padding-top: 1rem; border-top: 1px solid #edd49f38; }
-  .price { margin-block: .5rem 1.25rem; }
+  .price { margin-bottom: 1.25rem; }
   footer { width: min(92%, 64rem); }
 }
 @media (prefers-reduced-motion: no-preference) {

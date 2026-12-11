@@ -13,7 +13,7 @@ function simular(seletor, titulo, mensagem) {
 }
 
 simular('.accept', 'Aceite simulado', 'Esta prévia não gera cobrança nem adiciona produtos à sua compra.')
-simular('.decline', 'Recusa simulada', 'A simulação termina aqui. Sua compra anterior permanece inalterada.')
+simular('.decline', 'Recusa simulada', 'Sua compra anterior permanece inalterada.')
 simular('.legal', 'Aviso legal e privacidade', 'Produto digital em PDF para uso pessoal, com pagamento único. O preço está sujeito a confirmação. O cronômetro guarda apenas o horário de início neste navegador. Nenhum pedido ou pagamento é processado aqui. Os botões de escolha não enviam dados. O link de suporte abre o WhatsApp, sujeito à política de privacidade desse serviço.')
 
 // Só para demonstração. Não vincular este horário a pagamentos ou descontos reais.
@@ -25,7 +25,7 @@ function janelaDeDemonstracao(inicio) {
 
 function encerrar() {
   document.querySelector('.accept').disabled = true
-  document.querySelector('#prazo').textContent = 'Simulação encerrada'
+  document.querySelector('#prazo').textContent = 'Oferta encerrada'
   document.querySelector('.exclusive').classList.add('ended')
 }
 

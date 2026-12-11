@@ -29,10 +29,15 @@ async function testarPrazo(page) {
     await page.setViewportSize({width,height})
     const medidas = await page.evaluate(() => {
       const time = document.querySelector('time')
+      const digitos = time.getBoundingClientRect()
+      const texto = document.querySelector('#prazo').getBoundingClientRect()
+      const faixa = time.closest('.exclusive').getBoundingClientRect()
       return [document.documentElement.scrollWidth, document.documentElement.scrollHeight,
-        parseFloat(getComputedStyle(time).fontSize), time.closest('.exclusive').getBoundingClientRect().bottom - time.getBoundingClientRect().bottom]
+        parseFloat(getComputedStyle(time).fontSize), faixa.bottom - digitos.bottom,
+        faixa.height, Math.abs(texto.top + texto.height/2 - digitos.top - digitos.height/2)]
     })
-    assert.ok(medidas[0]<=width && medidas[1]<=height*2 && medidas[2]>=32 && medidas[3]>0)
+    assert.ok(medidas[0]<=width && medidas[1]<=height*2 && medidas[2]>=18 && medidas[3]>0)
+    assert.ok(medidas[4]<=56 && medidas[5]<1, 'Faixa compacta e contador na mesma linha')
     await page.screenshot({path:'test-results/prazo-'+width+'.png',fullPage:true})
   }
   await page.clock.setFixedTime(inicio + 90000)
@@ -40,6 +45,7 @@ async function testarPrazo(page) {
   assert.equal(await page.innerText('time'),'08:30')
   await page.clock.setFixedTime(inicio + 600000)
   await page.waitForSelector('.ended',{timeout:3000})
+  assert.equal(await page.innerText('#prazo'),'Oferta encerrada')
   assert.equal(await page.innerText('time'),'00:00')
   await page.reload()
   assert.equal(await page.innerText('time'),'00:00')
@@ -73,6 +79,8 @@ async function testar() {
       assert.match(await page.innerText('time'),/^\d\d:\d\d$/)
       assert.equal(await page.locator('.price strong').innerText(), 'R$ 9,99')
       assert.equal(await page.locator('.exclusive p').innerText(),'OFERTA EXCLUSIVA PARA COMPRADORES')
+      assert.equal(await page.innerText('#prazo'),'Oferta termina em:')
+      assert.doesNotMatch(await page.innerText('body'),/simulação|condição exclusiva para compradores/i)
       assert.equal(await page.locator('.preview, .terms').count(),0)
       assert.equal(await page.locator('.exclusive').evaluate(el => getComputedStyle(el).animationName),'none')
       assert.equal(await page.locator('.scene img').evaluate(el => el.naturalWidth > 0 && getComputedStyle(el).animationName === 'none'),true)
