@@ -77,7 +77,7 @@ async function testar() {
       assert.match(await page.getAttribute('meta[name=robots]', 'content'), /noindex/)
       await page.waitForSelector('.deadline time',{timeout:3000})
       assert.match(await page.innerText('time'),/^\d\d:\d\d$/)
-      assert.equal(await page.locator('.price strong').innerText(), 'R$ 9,99')
+      assert.equal(await page.locator('.price strong').innerText(), 'R$ 8,99')
       assert.equal(await page.locator('.exclusive p').innerText(),'OFERTA EXCLUSIVA PARA COMPRADORES')
       assert.equal(await page.innerText('#prazo'),'Oferta termina em:')
       assert.doesNotMatch(await page.innerText('body'),/simulação|condição exclusiva para compradores/i)

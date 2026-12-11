@@ -1,5 +1,5 @@
 export const oferta = {
-  precoCentavos: 999,
+  precoCentavos: 899,
   referenciaCentavos: null,
   duracaoMinutos: 10,
   whatsapp: '5522992652097',
