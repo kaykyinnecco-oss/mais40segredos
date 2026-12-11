@@ -1,5 +1,5 @@
-// O servidor abre uma única janela por compra, devolve a mesma janela nas
-// visitas seguintes e rejeita pagamentos fora do prazo. Nenhum início local.
+// A origem da janela depende do fluxo. Em produção comercial, o servidor
+// deve criar um prazo único por compra e rejeitar pagamentos vencidos.
 export function prepararPrazo(consultarJanela, aoExpirar) {
   if (typeof consultarJanela !== 'function' || typeof aoExpirar !== 'function') return
   const card = document.querySelector('.exclusive')
@@ -17,9 +17,10 @@ export function prepararPrazo(consultarJanela, aoExpirar) {
     document.removeEventListener('visibilitychange', apresentar)
     try {
       const janela = await consultarJanela()
-      mostrarPrazo(janela, aoExpirar)
+      if (janela) mostrarPrazo(janela, aoExpirar)
+      else document.querySelector('.deadline').hidden = true
     } catch {
-      // A consulta falhou. Não criar uma oferta com prazo local.
+      // Não iniciar uma nova contagem se a consulta falhar.
       document.querySelector('.deadline').hidden = true
     }
   }
@@ -34,7 +35,12 @@ export function mostrarPrazo(janela, aoExpirar) {
   const inicio = Date.parse(janela.inicio)
   const fim = Date.parse(janela.fim)
   const duracao = Number(aviso.dataset.minutos) * 60000
-  if (!(duracao > 0) || duracao >= 100 * 60000 || fim - inicio !== duracao || Date.now() < inicio) return
+  if (!(duracao > 0) || duracao >= 100 * 60000 || fim - inicio !== duracao || Date.now() < inicio) {
+    aviso.hidden = true
+    return
+  }
+  aviso.classList.remove('pending')
+  aviso.hidden = false
   let timer
 
   function atualizar() {
@@ -43,16 +49,14 @@ export function mostrarPrazo(janela, aoExpirar) {
     const segundos = Math.ceil(restante / 1000)
     if (segundos <= 0) {
       document.removeEventListener('visibilitychange', atualizar)
-      aviso.hidden = true
-      document.querySelector('.cost').hidden = true
-      document.querySelector('.expired').hidden = false
+      tempo.textContent = '00:00'
+      tempo.dateTime = 'PT0S'
       aoExpirar()
       return
     }
     tempo.textContent = [Math.floor(segundos / 60), segundos % 60]
       .map(n => String(n).padStart(2, '0')).join(':')
     tempo.dateTime = 'PT' + segundos + 'S'
-    aviso.hidden = false
     timer = setTimeout(atualizar, restante % 1000 || 1000)
   }
   document.addEventListener('visibilitychange', atualizar)

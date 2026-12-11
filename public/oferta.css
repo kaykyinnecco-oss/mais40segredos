@@ -94,7 +94,16 @@ h1 em { display: block; font-style: normal; color: var(--gold); }
   font-variant-numeric: tabular-nums;
   text-shadow: 0 2px 4px #73210559;
 }
-.expired { color: var(--gold); font-weight: 700; }
+.deadline.pending { visibility: hidden; }
+#prazo b {
+  display: inline-block;
+  padding: 1px 5px;
+  margin-right: 3px;
+  background: #681d045e;
+  border-radius: 5px;
+  font-size: .78rem;
+}
+.accept:disabled { cursor: default; opacity: .7; }
 .scene {
   position: relative;
   isolation: isolate;
@@ -209,9 +218,14 @@ dialog :focus-visible { outline-color: #146344; }
 @media (max-height: 750px) {
   :root { --space: 7px; }
   .notice { padding: 7px 8px; letter-spacing: -.012em; gap: 7px; font-size: .79rem; }
-  .exclusive { padding-block: 10px; margin-bottom: 11px; }
-  .benefit { line-height: 1.36; }
-  .scene { width: min(96%, 40svh); }
+  .exclusive { padding-block: 7px; margin-block: 9px 10px; }
+  .deadline { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 2px; }
+  #prazo { font-size: .79rem; max-width: 13rem; letter-spacing: -.01em; }
+  #prazo b { display: block; width: fit-content; margin-inline: auto; padding-block: 0; }
+  .deadline time { margin: 0; }
+  .benefit { margin-block: 6px 8px; line-height: 1.36; }
+  .price { margin-block: 5px 9px; }
+  .scene { width: min(96%, 40svh); margin-block: 7px 4px; }
   .accept { min-height: 51px; }
 }
 @media (min-width: 60rem) {
@@ -236,8 +250,8 @@ dialog :focus-visible { outline-color: #146344; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .scene img { animation: float 7s ease-in-out infinite; }
-  .exclusive { animation: pulse 4.8s ease-in-out infinite; }
-  .exclusive::after {
+  .exclusive:not(.ended) { animation: pulse 4.8s ease-in-out infinite; }
+  .exclusive:not(.ended)::after {
     content: "";
     position: absolute;
     z-index: -1;

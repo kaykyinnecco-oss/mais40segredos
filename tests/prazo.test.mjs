@@ -6,8 +6,8 @@ test('a janela validada não reinicia em novo acesso e o aceite expira', t => {
   const inicio = '2026-12-10T10:00:00Z'
   const fim = '2026-12-10T10:10:00Z'
   const tempo = {}
-  const aviso = {hidden:true, dataset:{minutos:10}, querySelector:() => tempo}
-  const elementos = {'.deadline':aviso, '.cost':{}, '.expired':{hidden:true}}
+  const aviso = {hidden:true, classList:{remove() {}}, dataset:{minutos:10}, querySelector:() => tempo}
+  const elementos = {'.deadline':aviso}
   globalThis.document = Object.assign(new EventTarget(), {querySelector: seletor => elementos[seletor]})
   t.after(() => { delete globalThis.document })
   const expirar = t.mock.fn()
@@ -24,9 +24,8 @@ test('a janela validada não reinicia em novo acesso e o aceite expira', t => {
   mostrarPrazo({inicio,fim}, expirar)
   assert.equal(tempo.textContent,'08:30')
   t.mock.timers.tick(510_000)
-  assert.equal(aviso.hidden,true)
-  assert.equal(elementos['.cost'].hidden,true)
-  assert.equal(elementos['.expired'].hidden,false)
+  assert.equal(aviso.hidden,false)
+  assert.equal(tempo.textContent,'00:00')
   assert.equal(expirar.mock.callCount(),1)
 })
 

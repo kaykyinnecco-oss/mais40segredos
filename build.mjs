@@ -23,6 +23,7 @@ const modelo = readFileSync('src/oferta.html', 'utf8')
 
 mkdirSync('dist', { recursive: true })
 cpSync('public', 'dist', { recursive: true })
+cpSync('src/prazo.mjs', 'dist/prazo.js')
 for (const [rota, integracao] of Object.entries(fluxos)) {
   if (integracao !== null) throw Error('A prévia não admite códigos de pagamento')
   const pagina = modelo.replace('{{rota}}', rota)

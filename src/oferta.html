@@ -21,9 +21,9 @@
       </p>
       <div class="exclusive">
         <p>OFERTA EXCLUSIVA PARA COMPRADORES</p>
-        <div class="deadline" data-minutos="{{duracao}}" hidden>
-          <span id="prazo">Condição especial disponível por:</span>
-          <time role="timer" aria-labelledby="prazo"></time>
+        <div class="deadline pending" data-minutos="{{duracao}}">
+          <span id="prazo"><b>Simulação</b> Condição especial disponível por:</span>
+          <time role="timer" aria-labelledby="prazo">--:--</time>
         </div>
       </div>
       <h1>80 ensinamentos foram <em>apenas o começo.</em></h1>
@@ -44,7 +44,6 @@
           <p class="condition">Condição exclusiva para compradores</p>
           <p class="price">{{referencia}} Por apenas <strong>{{preco}}</strong></p>
         </div>
-        <p class="expired" role="status" hidden>A condição especial expirou.</p>
         <div id="decisao" role="group" aria-describedby="modo">
           <button type="button" class="accept" aria-haspopup="dialog" disabled>SIM, QUERO MAIS 40 SEGREDOS {{icone:arrow-right}}</button>
           <button type="button" class="decline" aria-haspopup="dialog" disabled>Não, obrigado. Quero finalizar minha compra.</button>

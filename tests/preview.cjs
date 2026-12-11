@@ -7,21 +7,11 @@ let base = process.env.BASE_URL || ''
 const remoto = base.startsWith('https://')
 const tamanhos = [[360,640],[375,667],[390,844],[393,852],[412,915],[430,932],[768,1024],[1366,768],[1440,900]]
 
-// O cenário com prazo existe apenas no navegador de teste local.
 async function testarPrazo(page) {
-  const modulo = readFileSync('src/prazo.mjs','utf8').replaceAll('export function','function')
-  const inicio = Date.parse('2026-12-11T12:00:00Z')
-  const janela = {inicio:new Date(inicio).toISOString(), fim:new Date(inicio+600000).toISOString()}
+  const inicio = Date.parse(await page.evaluate(() => localStorage.getItem('mais40:demonstracao:inicio')))
   await page.clock.setFixedTime(inicio + 1000)
-  async function abrir() {
-    await page.goto(base + '/upsell.html')
-    await page.addScriptTag({content:modulo})
-    await page.evaluate(janela => {
-      prepararPrazo(async () => janela, () => { document.querySelector('.accept').disabled = true })
-    }, janela)
-    await page.waitForSelector('.deadline time')
-  }
-  await abrir()
+  await page.reload()
+  await page.waitForSelector('.deadline time')
   assert.equal(await page.innerText('time'),'09:59')
   const larguras = await page.locator('time').evaluate(el => {
     const range = document.createRange()
@@ -46,10 +36,13 @@ async function testarPrazo(page) {
     await page.screenshot({path:'test-results/prazo-'+width+'.png',fullPage:true})
   }
   await page.clock.setFixedTime(inicio + 90000)
-  await abrir()
+  await page.goto(base + (remoto ? '/downsell' : '/downsell.html'))
   assert.equal(await page.innerText('time'),'08:30')
   await page.clock.setFixedTime(inicio + 600000)
-  await page.waitForSelector('.expired',{timeout:3000})
+  await page.waitForSelector('.ended',{timeout:3000})
+  assert.equal(await page.innerText('time'),'00:00')
+  await page.reload()
+  assert.equal(await page.innerText('time'),'00:00')
   assert.equal(await page.locator('.accept').isEnabled(),false)
   await page.tap('.decline')
   assert.equal(await page.innerText('dialog h2'),'Recusa simulada')
@@ -76,7 +69,8 @@ async function testar() {
       if (remoto) assert.match(response.headers()['x-robots-tag'], /noindex/)
       assert.equal(await page.getAttribute('body', 'data-fluxo'), rota)
       assert.match(await page.getAttribute('meta[name=robots]', 'content'), /noindex/)
-      assert.equal(await page.locator('.deadline').isVisible(), false)
+      await page.waitForSelector('.deadline time',{timeout:3000})
+      assert.match(await page.innerText('time'),/^\d\d:\d\d$/)
       assert.equal(await page.locator('.price strong').innerText(), 'R$ 9,99')
       assert.equal(await page.locator('.exclusive p').innerText(),'OFERTA EXCLUSIVA PARA COMPRADORES')
       assert.equal(await page.locator('.preview, .terms').count(),0)
@@ -111,9 +105,9 @@ async function testar() {
       }
       await page.reload()
       assert.equal(page.url(),url)
-      assert.equal(await page.locator('.deadline').isVisible(),false)
+      await page.waitForSelector('.deadline time',{timeout:3000})
     }
-    if (!remoto) await testarPrazo(page)
+    await testarPrazo(page)
     assert.deepEqual(falhas,[])
   } finally { await browser.close() }
 }
