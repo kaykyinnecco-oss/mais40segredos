@@ -1,5 +1,49 @@
-// A origem da janela depende do fluxo. Em produção comercial, o servidor
-// deve criar um prazo único por compra e rejeitar pagamentos vencidos.
+// A referência serve exclusivamente para não misturar o prazo de uma
+// visita avulsa com o de uma compra. Nunca autoriza ou valida pagamentos.
+async function chaveDoPrazo(aceite, parametros) {
+  const prefixo = 'mais40:' + aceite.getAttribute('offer-id')
+  const registro = prefixo + ':relogio'
+  const token = parametros.get('upsellToken') || parametros.get('upsell_token')
+  let referencia = 'visita'
+  if (token) {
+    const resumo = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
+    referencia = Array.from(new Uint8Array(resumo), n => n.toString(16).padStart(2, '0')).join('')
+  } else if (['reload', 'back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type)) {
+    referencia = sessionStorage.getItem(registro) || referencia
+  }
+  sessionStorage.setItem(registro, referencia)
+  return prefixo + ':prazo:' + referencia
+}
+
+function encerrar(aceite) {
+  document.querySelector('#prazo').textContent = 'Oferta encerrada'
+  document.querySelector('.exclusive').classList.add('ended')
+  aceite.dataset.expirou = ''
+  // Desativa só o botão de novas compras. Não desmontar o componente,
+  // o modal Pix, o desafio do cartão ou o botão de recusa.
+  customElements.whenDefined('cakto-upsell-accept').then(() => {
+    const botao = aceite.shadowRoot?.querySelector('button[part="button"]')
+    if (!botao) return
+    const bloquear = () => { if (!botao.disabled) botao.disabled = true }
+    bloquear()
+    new MutationObserver(bloquear).observe(botao, { attributeFilter: ['disabled'] })
+  })
+}
+
+export async function iniciarRelogio(aceite, parametros) {
+  const chave = await chaveDoPrazo(aceite, parametros)
+  const duracao = Number(document.querySelector('.deadline').dataset.minutos) * 60000
+  const expirar = () => encerrar(aceite)
+  const janela = inicio => ({ inicio, fim: new Date(Date.parse(inicio) + duracao).toISOString() })
+  const salvo = sessionStorage.getItem(chave)
+  if (salvo) return mostrarPrazo(janela(salvo), expirar)
+  prepararPrazo(() => {
+    const inicio = new Date(Date.now()).toISOString()
+    sessionStorage.setItem(chave, inicio)
+    return janela(inicio)
+  }, expirar)
+}
+
 export function prepararPrazo(consultarJanela, aoExpirar) {
   if (typeof consultarJanela !== 'function' || typeof aoExpirar !== 'function') return
   const card = document.querySelector('.exclusive')

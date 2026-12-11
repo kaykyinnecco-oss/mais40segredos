@@ -1,23 +1,24 @@
 # Mais 40 Segredos da Riqueza de Salomão
 
-O build estático em Node.js 24 gera a pasta `dist`. O deploy na Vercel acompanha a branch `main`. Os componentes oficiais da Cakto usam a oferta `33fxi5o` e a área de membros como destino das duas decisões.
+A aplicação estática usa Node.js 24 no build e os componentes oficiais da Cakto no navegador. A Vercel publica a pasta `dist` da branch `main`.
 
-| URL a cadastrar na etapa anterior | Tipo enviado à Cakto |
+| Entrada no funil | URL de produção |
 | --- | --- |
-| https://mais40segredos.vercel.app/?tipo=upsell | upsell |
-| https://mais40segredos.vercel.app/?tipo=downsell | downsell |
+| Upsell | https://mais40segredos.vercel.app/?tipo=upsell |
+| Downsell | https://mais40segredos.vercel.app/?tipo=downsell |
 
-As rotas anteriores `/upsell` e `/downsell` continuam funcionando quando o parâmetro está ausente. Um tipo inválido, repetido ou ausente na raiz mantém a decisão inativa. Não adicionar tokens de compra manualmente.
+O parâmetro `tipo` seleciona o tipo da oferta `33fxi5o`. Sem esse parâmetro, os caminhos anteriores `/upsell` e `/downsell` continuam disponíveis. A raiz sem tipo, um valor desconhecido ou parâmetros repetidos não inicializam o checkout.
 
-## Operação
+## Integração
 
-- `src/oferta.mjs` define o identificador da oferta, o preço exibido em centavos e o prazo em minutos. A cobrança é definida na Cakto. Conferir o total em ambos os fluxos a cada alteração comercial.
-- `public/oferta.js` define o tipo antes de carregar o script oficial. O script da Cakto obtém o token da URL, o transfere para a sessão da aba quando disponível e pode limpar os parâmetros de autenticação da barra de endereços. A validação de identidade, o processamento, a recuperação de pagamentos pendentes e a navegação são da Cakto.
-- O relógio usa a primeira apresentação visível e guarda o início na sessão da aba, separado por oferta e por uma referência derivada do token. O acesso público não consome o prazo da compra. O fim do relógio bloqueia novos aceites na página. A recusa permanece disponível fora do processamento. A expiração comercial e a deduplicação entre sessões dependem da plataforma.
-- A fonte e os ícones têm licenças em `public/assets`. O PDF não integra o repositório.
+O HTML recebe o identificador a partir de `src/oferta.mjs`. O arquivo `public/oferta.js` define o tipo antes de carregar o script da Cakto. A plataforma gerencia os dados da compra, o processamento e as duas decisões com destino `members_area`. O aplicativo não cria tokens nem envia pagamentos diretamente. Em acesso anônimo, a recusa pode abrir o login. O aceite exige uma sessão de compra para a operação pós-compra. A abertura dos links manualmente não valida o funil.
 
-## Verificação
+O cronômetro fica isolado da inicialização do checkout. Guarda na aba o horário de início e uma referência derivada do token para separar os prazos. Ao vencer, bloqueia apenas novos aceites na página. A expiração comercial e a deduplicação entre sessões dependem da Cakto.
 
-Execute `node build.mjs` e `node --test tests/prazo.test.mjs`. Com Playwright, Chrome ou WebKit disponíveis, rode `node tests/preview.cjs`. Por padrão o teste inicia um servidor local temporário. Para verificar a implantação, defina `BASE_URL=https://mais40segredos.vercel.app`. Para WebKit use `BROWSER=webkit`.
+Para encaminhar compradores, a etapa anterior do funil precisa apontar para as URLs acima e preservar os dados originais da Cakto. Não usar links de prévias antigas.
 
-O teste carrega o script oficial, usa dados sintéticos e intercepta a API e a navegação antes da rede. Não gera Pix, não envia pedidos e não confirma pagamentos. A homologação comercial requer sessões originadas pelo funil, verificação do valor final, validação da aprovação pelo banco, acesso ao produto e destino das duas decisões.
+## Testes
+
+Execute `node build.mjs` e `node --test tests/prazo.test.mjs`. Com Playwright, Chrome e WebKit disponíveis, rode `node tests/cakto.cjs` e repita com `BROWSER=webkit`. Para verificar a hospedagem use `BASE_URL=https://mais40segredos.vercel.app`.
+
+O teste de navegador usa uma sessão anônima isolada, o script remoto oficial e apenas requisições GET. Confere a interface, a configuração, a persistência do relógio e a navegação real da recusa. Não aciona o aceite, não cria dados de compra e não simula respostas financeiras. A confirmação do valor cobrado, do pagamento, da liberação de acesso e da navegação autenticada exige uma compra autorizada.

@@ -10,7 +10,7 @@
   <link rel="icon" href="/assets/marca.webp">
   <link rel="preload" href="/assets/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/oferta.css">
-  <script type="module" src="/oferta.js"></script>
+  <script type="module" src="/oferta.js?v={{versao}}"></script>
 </head>
 <body data-fluxo="{{rota}}">
   <main>
@@ -43,7 +43,7 @@
         <div class="cost">
           <p class="price">{{referencia}} Por apenas <strong>{{preco}}</strong></p>
         </div>
-        <cakto-upsell-buttons id="decisao" role="group" aria-describedby="modo" inert>
+        <cakto-upsell-buttons id="decisao" role="group" aria-describedby="modo">
           <cakto-upsell-accept class="accept" offer-id="{{ofertaCakto}}"
             app-base-url="https://app.cakto.com.br" upsell-accept-url="members_area"
             upsell-reject-url="members_area" bg-color="#0f7865" text-color="#ffffff"

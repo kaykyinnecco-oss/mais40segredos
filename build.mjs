@@ -1,4 +1,5 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { oferta, rotas } from './src/oferta.mjs'
 
 function reais(centavos) {
@@ -12,6 +13,8 @@ if (referenciaCentavos !== null && referenciaCentavos <= precoCentavos) {
 }
 const mensagem = 'Olá! Tenho uma dúvida sobre a oferta de Mais 40 Segredos da Riqueza de Salomão.'
 const modelo = readFileSync('src/oferta.html', 'utf8')
+  .replace('{{versao}}', createHash('sha256').update(readFileSync('public/oferta.js'))
+    .update(readFileSync('src/prazo.mjs')).digest('hex').slice(0, 12))
   .replace(/{{icone:([a-z-]+)}}/g, (_, nome) =>
     readFileSync('src/icons/' + nome + '.svg', 'utf8')
       .replace('<svg', '<svg aria-hidden="true" focusable="false"')
